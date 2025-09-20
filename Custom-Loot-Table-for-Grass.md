@@ -101,7 +101,15 @@ Included here is a flowchart to help you visualize what this script does.
 ```mermaid
 flowchart TD
     A[GRASS] --> B[KNIFE]
-    B -->|With Knife| C[STRAW]
-    B -->|Without Knife| D[NO DROP]
+
+    B -->|With chance| C([STRAW])
+    B -->|Otherwise| D([NO DROP])
     D --> E[NO KNIFE]
+
+    %% Styles
+    style A fill:#349121,stroke:#000000,stroke-width:2px
+    style B fill:#d97d04,stroke:#000000,stroke-width:2px
+    style C fill:#349121,stroke:#000000,stroke-width:2px
+    style D fill:#a30a17,stroke:#000000,stroke-width:2px
+    style E fill:#302c2c,stroke:#000000,stroke-width:2px
 ```
