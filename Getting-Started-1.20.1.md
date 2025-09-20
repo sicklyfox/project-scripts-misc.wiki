@@ -1,0 +1,478 @@
+# Getting Started with JavaScript and KubeJS
+## The Basics
+<sup>(Minecraft 1.20.1 with KubeJS)</sup>  
+
+By the end of this, you should:
+
+ - Understand what JavaScript is and how it’s used in KubeJS.
+
+ - Write your first KubeJS script.
+
+ - Learn the basics of modifying Minecraft through code.
+> [!Important]
+> While it is possible to write scripts using a text editor like the generic note pad on Windows, it's highly recommended to use a code editor(Visual Studio Code, etc) as it's easier to find errors in your js files when using them.
+
+**1. What is KubeJS?**
+
+KubeJS is a Minecraft mod that uses JavaScript to change how the game works.  
+It gives you events like:
+
+ - When recipes load
+
+ - When a player logs in
+
+ - When the server starts
+
+Inside these events, you can write code to add recipes, change drops, send messages, and more.  
+Think of it like telling Minecraft:  
+_"Hey, when the game loads, change recipes, drops, or add behavior automatically!"_
+
+**2. Script Folders**
+
+When you install KubeJS, depending on if you've installed it through an application like curseforge to a modpack, or directly to your minecraft instance, it creates a folder in your Minecraft/Instance directory:
+```js
+kubejs/
+├── startup_scripts/   ← runs once when Minecraft boots
+├── server_scripts/    ← runs when a world/server loads
+└── client_scripts/    ← runs on the client side only
+```
+`startup_scripts/`
+ - Runs before worlds exist.
+ - Good for: registering new items, blocks, or fluids.
+ - Not good for: player events, recipes, loot.
+
+`server_scripts/`
+ - Runs when the server/world loads.
+ - Good for: recipes, loot tables, tags, player events.
+ - This is where most gameplay scripting happens.
+
+`client_scripts/`
+ - Runs on the client only.
+ - Good for: JEI tweaks, hiding items, client visuals.
+
+**3. Server Script Example (Recipes)**
+
+Let’s make a file inside:
+```js
+kubejs/starter_scripts/hello.js
+```
+Write this code:
+```js
+// hello.js
+console.info('Hello from KubeJS!')
+
+// This runs when recipes are loaded
+ServerEvents.recipes(event => {
+  console.info('Loading custom recipes...')
+
+  // Example: Shapeless crafting recipe
+  event.shapeless('minecraft:diamond', [
+    'minecraft:dirt',
+    'minecraft:stick'
+  ])
+})
+```
+
+Breakdown:  
+ - `console.info('Hello from KubeJS!')` → Prints to the log so you know the script is running.
+ - `ServerEvents.recipes(event => { ... })` → Tells KubeJS: “Run this code when recipes are loading.”
+ - `event.shapeless(...)` → Adds a shapeless recipe (no crafting pattern needed).
+ - `'minecraft:diamond'` → Output item.
+ - `['minecraft:dirt', 'minecraft:stick']` → Ingredients list.  
+
+Now you can craft 1 diamond from 1 dirt + 1 stick.
+
+**4. Server Script Example (Player Events)**  
+Let’s make a file inside:
+```js
+kubejs/server_scripts/player_events.js
+```
+Write this code:
+```js
+console.info('Loaded Player Events')
+
+PlayerEvents.loggedIn(event => {
+  // Runs when a player logs into the world
+  event.player.tell('Welcome to the server!')
+
+  // Example: give starter kit on first join
+  if (!event.player.stages.has('new_join')) {
+    event.player.stages.add('new_join')
+    event.player.give('minecraft:stone_pickaxe')
+  }
+})
+```
+Breakdown:
+ - `console.info('Loaded Player Events')` → Confirms the file was loaded.
+ - `PlayerEvents.loggedIn(...)` → Triggered whenever a player joins.
+ - `event.player.tell('...')` → Sends a private chat message to that player.
+ - `if (!event.player.stages.has('new_join')) { ... }`
+     - Checks if the player has the stage `new_join`.
+     - If not, it means this is their first join.
+ - `event.player.stages.add('new_join')` → Marks that they’ve joined before.
+ - `event.player.give('minecraft:stone_pickaxe')` → Gives them a starter pickaxe.
+
+This ensures players only get the starter kit once.
+
+**5. Startup Script Example (Custom Item)**  
+Let’s make a file inside:
+```js
+kubejs/startup_scripts/items.js
+```
+Write this code:
+```js
+StartupEvents.registry('item', event => {
+  event.create('magic_stick')
+    .displayName('Magic Stick')
+    .tooltip('A stick filled with mysterious power')
+})
+```
+Breakdown:
+ - `StartupEvents.registry('item', event => { ... })` → Runs when Minecraft is registering items.
+ - `event.create('magic_stick')` → Creates a new item with ID kubejs:magic_stick.
+ - `.displayName('Magic Stick')` → Sets the item’s name in-game.
+ - `.tooltip('...')` → Adds extra text when you hover over the item.
+
+Now you have a new custom item called Magic Stick.
+
+**6. Client Script Example (JEI Tweaks)**  
+Let’s make a file inside:
+```js
+kubejs/client_scripts/jei.js
+```
+Write this code:
+```js
+JEIEvents.hideItems(event => {
+  event.hide('minecraft:stone_pickaxe') // hides from JEI
+})
+```
+Breakdown:
+ - `JEIEvents.hideItems(...)` → Runs when JEI loads its item list.
+ - `event.hide('minecraft:stone_pickaxe')` → Hides the stone pickaxe so it won’t show in JEI.
+
+This is client-side only and won’t affect recipes or gameplay.
+
+**7. Quick JavaScript Basics**  
+Here are some simple JavaScript things you’ll use a lot:
+
+ - Variables
+```js
+let item = 'minecraft:stone'
+console.info(item) // prints "minecraft:stone"
+```
+ - Arrays (lists of things)
+```js
+let ingredients = ['minecraft:stick', 'minecraft:string']
+event.shapeless('minecraft:lead', ingredients)
+```
+ - Functions
+```js
+function greet(name) {
+  console.info('Hello, ' + name)
+}
+greet('Steve') // prints "Hello, Steve"
+```
+ - If Statements
+```js
+let hasMod = Platform.isLoaded('farmersdelight')
+if (hasMod) {
+  console.info('Farmers Delight is installed!')
+}
+```
+**Practice Ideas**  
+Try making these scripts on your own:
+
+ 1. Add a recipe that turns sand into glass without smelting.
+ 2. In player_events.js, send a message when a player dies using `PlayerEvents.death`.
+ 3. In `startup_scripts/`, create your own funny custom tool item.
+ 4. In `client_scripts/`, hide an item you don’t like seeing in JEI.
+> [!Tip] 
+> Don’t worry if you don’t understand all JavaScript right away — start small.  
+> Use console.info(...) a lot to see what’s happening.  
+> Look at other KubeJS scripts for inspiration.  
+> Always restart your game after editing scripts (reload doesn’t work for everything).  
+## Loot Tables, Tags & JavaScript Fundamentals
+<sup>(Minecraft 1.20.1 with KubeJS/Lootjs addon)<sup/>  
+By the end of this, you should:
+ - Understand what loot tables and tags are in Minecraft.
+ - Use KubeJS to change drops and define tags.
+ - Learn more JavaScript concepts (loops, objects, functions).
+
+**1. What Are Loot Tables?**  
+ - Loot tables decide what items drop when you break blocks, kill mobs, or open chests.
+ - Example: grass usually drops seeds, zombies drop rotten flesh.
+ - With KubeJS, you can add, remove, or modify drops.
+
+**2. Loot Table Example (Grass Drops Straw)**  
+<sup>(This example uses an item from Farmer's Delight)<sup/>  
+
+Let’s make a file inside:
+```js
+kubejs/server_scripts/loot.js
+```
+Write this code:
+```js
+// Example: Add custom straw drop when breaking grass
+LootJS.modifiers(event => {
+  // Adds a new drop to grass
+  event.addBlockLootModifier('minecraft:grass')
+    .addLoot('farmersdelight:straw')
+})
+```
+Breakdown:
+ - `LootJS.modifiers(event => { ... })` → Lets you edit or add loot.
+ - `event.addBlockLootModifier('minecraft:grass')` → Targets the grass block’s loot table.
+ - `.addLoot('farmersdelight:straw')` → Adds straw as a possible drop.
+
+Now, breaking grass can drop straw.
+
+**3. Loot Example with Conditions**  
+Lets write this code in our previous `loot.js` file:
+```js
+  // Example: Zombie has a 50% chance to drop an emeraldLootJS.modifiers(event => {
+  event.addEntityLootModifier('minecraft:zombie')
+    .randomChance(0.5)
+    .addLoot('minecraft:emerald')
+```
+It should look like this:
+```js
+// Example: Add custom straw drop when breaking grass
+LootJS.modifiers(event => {
+  // Adds a new drop to grass
+  event.addBlockLootModifier('minecraft:grass')
+    .addLoot('farmersdelight:straw')
+  // Example: Zombie has a 50% chance to drop an emerald
+  event.addEntityLootModifier('minecraft:zombie')
+    .randomChance(0.5)
+    .addLoot('minecraft:emerald')
+})
+```
+Breakdown:
+ - added new lines to previous script for another loot table
+ - `addEntityLootModifier('minecraft:zombie')` → Targets zombies.
+ - `.randomChance(0.5)` → 50% chance.
+ - `.addLoot('minecraft:emerald')` → Drops an emerald when successful.
+
+**4. What Are Tags?**
+ - Tags are groups of items/blocks.
+ - Example: `#forge:ingots/iron` → any mod’s iron ingot counts as “iron ingot”.
+ - Used in recipes, tools, and mechanics so mods don’t have to hardcode single items.
+
+**5. Tag Example (Ropes)**  
+<sup>(This example uses items from Farmer's Delight and Beautify)<sup/>
+
+Let’s make a file inside:
+```js
+kubejs/server_scripts/tags.js
+```
+Write this code:
+```jsconsole.info('Loaded Item Tags')
+
+ServerEvents.tags('item', event => {
+  // Create a "ropes" tag
+  let ropes = ['minecraft:lead']
+
+  if (Platform.isLoaded('farmersdelight')) ropes.push('farmersdelight:rope')
+  if (Platform.isLoaded('beautify')) ropes.push('beautify:rope')
+
+  event.add('forge:ropes', ropes)
+})
+```
+Breakdown:
+ - `ServerEvents.tags('item', event => { ... })` → Runs when item tags load.
+ - `let ropes = ['minecraft:lead']` → Start with vanilla lead.
+ - `if (Platform.isLoaded(...))` → Only add items if the mod is installed.
+ - `event.add('forge:ropes', ropes)` → Defines a new tag called `forge:ropes`.
+
+Now any recipe using `#forge:ropes` will accept lead, Farmers Delight rope, or Beautify rope.
+
+**6. JavaScript Fundamentals (Expanded)**  
+ - Objects (key-value pairs)  
+<sup>Objects are like containers for data.</sup>  
+```js
+let chances = {
+  wood: 0.5,
+  stone: 0.3,
+  diamond: 0.1
+}
+
+console.info(chances.wood) // 0.5
+```
+<sup>In KubeJS, objects often help organize settings.</sup>  
+
+ - Loops (repeat actions)  
+<sup>Loops let you repeat code for multiple items.</sup>  
+```js
+let ores = ['minecraft:iron_ore', 'minecraft:gold_ore']
+
+LootJS.modifiers(event => {
+  for (let ore of ores) {
+    event.addBlockLootModifier(ore).addLoot('minecraft:diamond')
+  }
+})
+```
+<sup>Now both iron ore and gold ore drop a diamond too.</sup>  
+
+ - Functions (reusable code)  
+<sup>Functions let you define behavior once and reuse it.</sup>
+```js
+function addRareDrop(entity, item) {
+  LootJS.modifiers(event => {
+    event.addEntityLootModifier(entity)
+      .randomChance(0.1)
+      .addLoot(item)
+  })
+}
+
+addRareDrop('minecraft:skeleton', 'minecraft:bow')
+addRareDrop('minecraft:creeper', 'minecraft:music_disc_13')
+```
+<sup>This saves typing when you want multiple mobs to have rare drops.</sup>  
+
+**Practice Ideas**  
+ 1. Make zombies drop bread 25% of the time.
+ 2. Create a tag `#forge:gemstones` that includes diamond, emerald, and amethyst.
+ 3. Use a loop to add gunpowder drops to creeper, ghast, and witch.
+ 4. Write a function that takes a block and item, then makes that block drop the item with 100% chance.
+
+## Mastering Recipes
+<sup>(Minecraft 1.20.1 with KubeJS)</sup>  
+
+By the end of this, you should:
+ - Understand the difference between shaped and shapeless recipes.
+ - Use tags inside recipes.
+ - Add conditional recipes based on mods or other factors.
+ - Apply JavaScript concepts to make recipes cleaner and reusable.  
+
+ **1. Shapeless Recipes**  
+ - Shapeless recipes don’t require a pattern; ingredients can be placed in any order.  
+ - Example: crafting leads from string + slimeball.
+
+Lets make a file inside:
+```js
+kubejs/server_scripts/recipes.js
+```
+Write this code:
+```js
+ServerEvents.recipes(event => {
+  // Give slimeball + string = lead
+  event.shapeless('minecraft:lead', [
+    'minecraft:string',
+    'minecraft:slime_ball'
+  ])
+})
+```
+Breakdown:
+ - `ServerEvents.recipes(event => { ... })` → Runs when recipes are loading.
+ - `event.shapeless(output, ingredients)` → Defines a shapeless recipe.
+   - `output` = item crafted
+   - `ingredients` = array of item IDs
+ - Ingredients can be tags instead of individual items.
+ ```js
+ event.shapeless('minecraft:lead', ['#forge:string', 'minecraft:slime_ball'])
+```
+Now any item in `#forge:string` can be used.
+
+**2. Shaped Recipes**
+ - Shaped recipes require a pattern (like vanilla crafting).
+ - Example: crafting a custom magic wand.  
+ Lets make a file inside:
+ ```js
+ ServerEvents.recipes(event => {
+  event.shaped('kubejs:magic_stick', [
+    '  S',
+    ' W ',
+    'S  '
+  ], {
+    S: 'minecraft:stick',
+    W: '#forge:ingots/iron'
+  })
+})
+```
+Breakdown:
+ - First argument = output.
+ - Second argument = pattern, each string is a row in the crafting table.
+ - Third argument = mapping letters in pattern to items/tags.
+   - `S` → stick
+   - `W` → any iron ingot (tag).
+ - Spaces = empty slots.  
+
+This allows complex recipes with specific positioning.
+
+**3. Conditional Recipes**  
+ - Sometimes you want a recipe only if a mod is installed.
+ ```js
+ServerEvents.recipes(event => {
+  if (Platform.isLoaded('farmersdelight')) {
+    event.shapeless('farmersdelight:straw', ['minecraft:wheat'])
+  }
+})
+```
+ - `Platform.isLoaded('modid')` → Checks if the mod exists.
+ - Great for cross-mod compatibility.
+
+ **4. Using Tags in Recipes**  
+ - Tags make recipes flexible.
+ - Example: any item tagged #forge:ingots/iron can be used.
+```js
+event.shapeless('kubejs:iron_nugget_bag', ['#forge:ingots/iron', 'minecraft:string'])
+```
+Now this recipe works with iron from any mod that’s tagged.  
+
+**Advanced Recipe JavaScript**  
+Loops for Multiple Recipes
+```js
+let seeds = ['minecraft:wheat_seeds', 'minecraft:melon_seeds', 'minecraft:pumpkin_seeds']
+
+ServerEvents.recipes(event => {
+  for (let seed of seeds) {
+    event.shapeless('minecraft:bread', [seed, 'minecraft:wheat'])
+  }
+})
+```
+ - Loops reduce repetitive code for multiple similar recipes.  
+<sup>(This is just an example. Depending on what you're doing, it may be easier to just use tags to achieve the same outcome.)</sup>
+
+Functions for Reusable Recipes
+```js
+function makeMagicWand(output, ingotTag) {
+  ServerEvents.recipes(event => {
+    event.shaped(output, [
+      '  S',
+      ' W ',
+      'S  '
+    ], {
+      S: 'minecraft:stick',
+      W: ingotTag
+    })
+  })
+}
+
+makeMagicWand('kubejs:magic_stick', '#forge:ingots/iron')
+makeMagicWand('kubejs:golden_magic_stick', '#forge:ingots/gold')
+```
+This lets you create multiple variants without copying code.  
+<sup>(This is just an example. Depending on what you're doing, it may be easier to just use tags to achieve the same outcome.)</sup>  
+
+Objects for Ingredient Sets
+```js
+let recipeMap = {
+  'kubejs:lead': ['minecraft:string', 'minecraft:slime_ball'],
+  'kubejs:rope': ['#forge:string', 'farmersdelight:straw']
+}
+
+ServerEvents.recipes(event => {
+  for (let output in recipeMap) {
+    event.shapeless(output, recipeMap[output])
+  }
+})
+```
+ - Objects are great for mapping outputs to ingredients.
+ - Easier to maintain and expand later.
+
+ **Practice Ideas**
+ 1. Make a shapeless recipe for emerald + gold nugget = lucky coin.
+ 2. Make a shaped recipe for diamond armor using custom patterns.
+ 3. Use tags to make a recipe that works with any mod’s ingots.
+ 4. Write a function to generate multiple colored magic wands with different ingots.
+ 5. Create a recipe that only exists if a specific mod is installed.
