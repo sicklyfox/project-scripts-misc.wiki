@@ -30,7 +30,7 @@ _"Hey, when the game loads, change recipes, drops, or add behavior automatically
 **2. Script Folders**
 
 When you install KubeJS, depending on if you've installed it through an application like curseforge to a modpack, or directly to your minecraft instance, it creates a folder in your Minecraft/Instance directory:
-```js
+```markdown
 kubejs/
 ├── startup_scripts/   ← runs once when Minecraft boots
 ├── server_scripts/    ← runs when a world/server loads
