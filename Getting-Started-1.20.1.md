@@ -625,3 +625,140 @@ Breakdown:
  4. Inventory tracker: Announce in chat when players collect rare items like diamonds or emeralds.
  5. Stage-based rewards: Unlock advanced tools only after the player crafts certain items.
  
+## Building a Mini-Mod System with KubeJS
+<sup>(Minecraft 1.20.1 with KubeJS/LootJS addon)</sup> 
+ 
+You can't really build a mod with KubeJS but sometimes it can feel like it's exactly what you're doing.  
+By the end of this section, you should:
+ - Combine recipes, loot tables, tags, and player events.
+ - Create a small, playable “mod system” with progression.
+ - Use JavaScript best practices to make your scripts clean and reusable.
+
+ **1. Setup Folder Structure**  
+```markdown
+kubejs/
+├── server_scripts/
+│   ├── loot.js
+│   ├── recipes.js
+│   ├── tags.js
+│   └── player_events.js
+├── startup_scripts/
+│   └── items.js
+└── client_scripts/
+    └── jei.js
+```
+Keep each system in its own file for modular and maintainable scripts.
+
+**2. Custom Starter Item (Startup Script)**  
+File: `startup_scripts/items.js`
+```js
+StartupEvents.registry('item', event => {
+  event.create('magic_stick')
+    .displayName('Magic Stick')
+    .tooltip('A stick infused with mystical power')
+})
+```
+ - Registers a new item `kubejs:magic_stick`.
+ - Can now be used in recipes or given to players.
+
+ **3. Custom Tag (Server Script)**  
+ File: `server_scripts/tags.js`
+ ```js
+ ServerEvents.tags('item', event => {
+  let magicMaterials = ['minecraft:diamond', 'minecraft:gold_ingot']
+
+  if (Platform.isLoaded('farmersdelight')) {
+    magicMaterials.push('farmersdelight:magic_essence')
+  }
+
+  event.add('kubejs:magic_materials', magicMaterials)
+})
+```
+ - Creates a tag `#kubejs:magic_materials`.
+ - Flexible: recipes can now accept any of these items.
+
+ **4. Recipes Using Tags & Conditions**  
+File: `server_scripts/recipes.js`
+```js
+ServerEvents.recipes(event => {
+  // Shapeless recipe for magic stick using any magic material
+  event.shapeless('kubejs:magic_stick', ['kubejs:magic_materials', 'minecraft:stick'])
+
+  // Conditional recipe: only if Farmers Delight is loaded
+  if (Platform.isLoaded('farmersdelight')) {
+    event.shapeless('farmersdelight:straw_block', ['farmersdelight:straw', 'minecraft:string'])
+  }
+})
+```
+This demonstrates:
+ - Shapeless recipes
+ - Tags as ingredients
+ - Conditional recipes
+
+ **5. Custom Loot Table (Server Script)**  
+File: `server_scripts/loot.js`
+```js
+LootJS.modifiers(event => {
+  // Grass now has a chance to drop magic stick
+  event.addBlockLootModifier('minecraft:grass')
+    .randomChance(0.05)
+    .addLoot('kubejs:magic_stick')
+
+  // Zombie drops a random magic material
+  event.addEntityLootModifier('minecraft:zombie')
+    .randomChance(0.2)
+    .addLoot('kubejs:magic_materials')
+})
+```
+ - Adds a 5% chance for grass to drop a magic stick.
+ - Zombies have a 20% chance to drop a magic material.
+
+**6. Player Events & Progression**  
+File: `server_scripts/player_events.js`
+```js
+const starterKit = ['minecraft:stone_pickaxe', 'minecraft:bread', 'minecraft:torch']
+
+PlayerEvents.loggedIn(event => {
+  const player = event.player
+  // Starter kit only on first join
+  if (!player.stages.has('new_join')) {
+    player.stages.add('new_join')
+    for (let item of starterKit) {
+      player.give(item)
+    }
+    player.tell('Your starter kit has been delivered!')
+  }
+
+  // Reward player for crafting magic stick
+  if (player.inventory.contains('kubejs:magic_stick') && !player.stages.has('crafted_magic_stick')) {
+    player.stages.add('crafted_magic_stick')
+    player.tell('Congratulations! You crafted the Magic Stick!')
+  }
+})
+```
+Breakdown:
+ - Gives starter kit on first join.
+ - Tracks player crafting achievements with stages.
+ - Uses loops and conditions for clean, reusable logic.
+
+**7. Client Script Example (Optional JEI Tweaks)**  
+File: `client_scripts/jei.js`
+```js
+JEIEvents.hideItems(event => {
+  event.hide('minecraft:stone_pickaxe') // hides basic pickaxe from JEI
+})
+```
+Makes the player focus on new custom items.
+
+**8. JavaScript Best Practices in KubeJS**  
+ - Use arrays and loops to handle multiple items or recipes.
+ - Use functions for repeated logic (like creating similar recipes or loot drops).
+ - Use stages for tracking player progress and achievements.
+ - Use Platform.isLoaded to make scripts compatible with other mods.
+
+**Practice Ideas**
+ 1. Add a new rare drop for a mob only after a player crafts the magic stick.
+ 2. Create a multi-step quest: collect materials → craft magic stick → receive reward.
+ 3. Make a tag-based recipe where any gem can be used to craft a custom item.
+ 4. Add loot table modifiers for chests in dungeons to include your custom items.
+ 5. Experiment with conditional events: only give rewards if a certain mod is installed.
