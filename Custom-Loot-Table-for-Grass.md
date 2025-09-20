@@ -3,6 +3,8 @@ Sometimes you want to add a different behavior to the game when you perform cert
 # Grass Loot Table(explained)
 
 This script shows how to make grass blocks drop custom items(in this case, straw from Farmers Delight) when the player uses a specific tool (a knife) on it.
+> [!Important]
+> This script goes in the Server scripts folder.
 
 ## Script Info and Documentation
 ```js
