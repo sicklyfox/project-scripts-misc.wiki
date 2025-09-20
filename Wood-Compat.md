@@ -1,11 +1,15 @@
+
 When it comes to modifying recipes, sometimes it may take a lot of time and effort to do it manually, especially if any mods you may have installed add extra items that match your conditions for whatever recipes you may be working on. For most items, this wouldn't be a problem, but if you use a worldgen mod like Regions Unexplored or Biome's O' Plenty, you suddenly have a lot of different wood types. The script I'll be using in this example does have in-line comments, but I'll be doing a more in depth explanation here.  
-> [!IMPORTANT]
+> [!Note]
 > I may add blacklisting for mod IDs and specific items to this script, as there are some mods that have different methods for their woods by default.
 
 
 # Harder Planks Script (Explained)
 
 This script changes how planks are crafted. Instead of being able to craft 4 planks from logs in a crafting table, players must now use an axe with the logs in a crafting table to get 2 planks. It works for both vanilla and modded woods.
+
+> [!Important]
+> This script goes in the Server scripts folder, and requires custom item tags to work.
 
 ## 1. Script Info & Documentation
 
