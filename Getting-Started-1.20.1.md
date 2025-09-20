@@ -762,3 +762,81 @@ Makes the player focus on new custom items.
  3. Make a tag-based recipe where any gem can be used to craft a custom item.
  4. Add loot table modifiers for chests in dungeons to include your custom items.
  5. Experiment with conditional events: only give rewards if a certain mod is installed.
+
+## Visual Aid
+Included here is a flowchart to help you visualize everything.
+```mermaid
+flowchart LR
+    %% Startup Scripts
+    subgraph Startup["startup_scripts/"]
+        style Startup fill:#4363B1,stroke:#000,stroke-width:1px
+        A["Register Custom Items<br>event.create()"]
+        A --> |"Creates new IDs"| Recipes
+        A --> |"Creates loot items"| Loot
+        A --> |"Defines player items"| PlayerEvents
+    end
+
+    %% Server Scripts
+    subgraph Server["server_scripts/"]
+        style Server fill:#3CB371,stroke:#000,stroke-width:1px
+        Recipes["Recipes<br>ServerEvents.recipes"]
+        Recipes --> |"Uses tags & ingredients"| Tags
+        Recipes --> |"Triggers player progress"| PlayerEvents
+        Tags["Tags<br>ServerEvents.tags"] --> |"Ingredient mapping"| Recipes
+        Loot["Loot Tables<br>LootJS.modifiers"] --> |"Drops items for player"| PlayerEvents
+        Loot --> |"Influences crafting"| Recipes
+        PlayerEvents["Player Events<br>loggedIn, death, respawn, inventoryChanged"] --> |"Tracks stages & gives items"| dummyS[ ]
+        dummyS --> ServerMain[Server]
+    end
+
+    %% Client Scripts
+    subgraph Client["client_scripts/"]
+        style Client fill:#DAA520,stroke:#000,stroke-width:1px
+        JEI["JEI Tweaks<br>JEIEvents.hideItems"] --> |"Affects UI / visibility"| Player
+    end
+
+    %% Player
+    Player[(Player)] --> |"Interacts with server scripts"| dummyS
+    Player --> |"Collects items & loot"| Loot
+
+    %% Progression Flow with spacing
+    Player --> Stage1["Stage:<br>new_join"]
+    Stage1 --> |"Gives starter kit"| Player
+    Player --> Stage2["Stage:<br>crafted_magic_stick"]
+    Stage2 --> |"Unlocks rewards"| Player
+    Player --> Stage3["Stage:<br>defeated_zombie"]
+    Stage3 --> |"Receives loot"| Player
+    Player --> Stage4["Stage:<br>collected_diamond"]
+    Stage4 --> |"Triggers achievement"| Player
+
+    %% Node Styles (Progression)
+    style Stage1 fill:#FF3366,stroke:#000,stroke-width:1px
+    style Stage2 fill:#FF3366,stroke:#000,stroke-width:1px
+    style Stage3 fill:#FF3366,stroke:#000,stroke-width:1px
+    style Stage4 fill:#FF3366,stroke:#000,stroke-width:1px
+
+    %% Link Styles
+    %% Startup -> Server
+    linkStyle 0 stroke:#1E50A0,stroke-width:2px
+    linkStyle 1 stroke:#1E50A0,stroke-width:2px
+    linkStyle 2 stroke:#1E50A0,stroke-width:2px
+    %% Server interactions
+    linkStyle 3 stroke:#228B22,stroke-width:2px
+    linkStyle 4 stroke:#228B22,stroke-width:2px
+    linkStyle 5 stroke:#228B22,stroke-width:2px
+    linkStyle 6 stroke:#228B22,stroke-width:2px
+    linkStyle 7 stroke:#228B22,stroke-width:2px
+    %% Server -> Player via dummy
+    linkStyle 8 stroke:#DAA520,stroke-width:2px
+    %% Player progression links
+    linkStyle 9 stroke:#FF1493,stroke-width:2px
+    linkStyle 10 stroke:#FF1493,stroke-width:2px
+    linkStyle 11 stroke:#FF1493,stroke-width:2px
+    linkStyle 12 stroke:#FF1493,stroke-width:2px
+    linkStyle 13 stroke:#FF1493,stroke-width:2px
+    linkStyle 14 stroke:#FF1493,stroke-width:2px
+    linkStyle 15 stroke:#FF1493,stroke-width:2px
+    linkStyle 16 stroke:#FF1493,stroke-width:2px
+    %% Client -> Player
+    linkStyle 17 stroke:#DAA520,stroke-width:2px
+```
