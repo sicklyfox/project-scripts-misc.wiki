@@ -34,7 +34,7 @@ This script changes how planks are crafted. Instead of being able to craft 4 pla
   Note: This script uses tags created in tags/item_tags.js
 */
 ```
-These are just header comments so humans can read what the file is about. They don’t affect the script. They explain:
+These are just header comments so people can read what the file is about. They don’t affect the script. They explain:
 
  - Who made it
 
