@@ -1,0 +1,3 @@
+# On KubeJS
+
+Depending on which Minecraft version you are on, your version of KubeJS may have different default classes or methods to do the same things I've done in the scripts in this repository. Every script here currently is for 1.20.1 with Forge, but I will be checking compatibility with newer versions, like 1.21.1 with NeoForge. If a script works for both 1.20.1 and 1.21.1, it will be in its Wiki Entry. Each entry will also specify which folders the JS files, json files, and/or assets go.
