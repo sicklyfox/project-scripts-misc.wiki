@@ -81,17 +81,17 @@ We only want this loot to drop if the player is holding a knife in their main ha
     return { chance: chance, loot: "farmersdelight:straw" }
 })
 ```
-Here’s what’s happening:
+### Summary (What This Script Does)
 
-  1. We get the item ID of the knife (like `minecraft:iron_knife`).
+  1. Gets the item ID of the knife (like `minecraft:iron_knife`).
 
-  2. We set a default chance of 1% in case no match is found.
+  2. Sets a default chance of 1% in case no match is found.
 
-  3. We loop over `materialChances` to see if the knife’s ID contains a tier (like iron).
+  3. Loops over `materialChances` to see if the knife’s ID contains a tier (like iron).
 
-  4. If it matches, we update the chance based on the knife material.
+  4. If it matches, updates the chance based on the knife material.
 
-  5. Finally, we return the loot object, specifying the item and chance.
+  5. Returns the loot object, specifying the item and chance.
 
 ## Visual Aid
 Included here is a flowchart to help you visualize what this script does.
