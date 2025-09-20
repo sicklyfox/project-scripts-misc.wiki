@@ -1,1 +1,2 @@
-FYI: _I am still working on this, so it may be a minute before I finish it._
+> [!Tip]
+> The [KubeJS Documentation](https://kubejs.com/wiki) has some great info for just getting started with KubeJS, but make sure to get a basic understanding of JavaScript as well.
