@@ -24,7 +24,7 @@ These are just header comments so humans can read what the file is about. They d
 
 This is for me or anyone else who reads the file later. This section is completely optional, but I like to include it as a reminder of the scripts purpose, as well as for any reminders of anything it's dependent on.
 
-## 1. LootJS.modifiers
+### 1. LootJS.modifiers
 ```js
 LootJS.modifiers(event => { ... })
 ```
@@ -32,7 +32,7 @@ This line is where you tell KubeJS:
 _"We want to modify loot tables."_  
 Everything inside this function will define how and what items drop.
 
-## 2. Material Chances
+### 2. Material Chances
 ```js
 const materialChances = { 
         "wooden": 0.02,
@@ -50,7 +50,7 @@ Here we define a mapping of knife material → drop chance.
 
 This lets us scale the reward based on the tool quality.
 
-## 3. Adding a Loot Modifier
+### 3. Adding a Loot Modifier
 ```js
 event.addBlockLootModifier("#forge:grass")
 ```
@@ -58,7 +58,7 @@ This tells KubeJS which blocks we want to modify. Using `#forge:grass` applies i
 > [!Note]
 > If you are using any mods that add more types of grass, you may need to check their block tags to make sure they already have the '#forge:grass' tag. If they don't, you will need to add the tag with a Block tag event yourself.
 
-## 4. Matching the Player’s Tool
+### 4. Matching the Player’s Tool
 ```js
 .matchMainHand(Item.of("#forge:tools/knives"))
 ```
@@ -66,7 +66,7 @@ We only want this loot to drop if the player is holding a knife in their main ha
 
  - '#forge:tools/knives' is a tag, meaning it includes all knives from any mod that uses the tag.
 
-## 5. Calculating the Drop Chance
+### 5. Calculating the Drop Chance
 ```js
 .setFunction(item => {
     const id = item.id;
