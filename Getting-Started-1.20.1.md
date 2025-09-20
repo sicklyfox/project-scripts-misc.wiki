@@ -2,7 +2,7 @@
 ## The Basics
 <sup>(Minecraft 1.20.1 with KubeJS)</sup>  
 
-By the end of this, you should:
+By the end of this section, you should:
 
  - Understand what JavaScript is and how it’s used in KubeJS.
 
@@ -193,7 +193,7 @@ Try making these scripts on your own:
 > Always restart your game after editing scripts (reload doesn’t work for everything).  
 ## Loot Tables, Tags & JavaScript Fundamentals
 <sup>(Minecraft 1.20.1 with KubeJS/Lootjs addon)<sup/>  
-By the end of this, you should:
+By the end of this section, you should:
  - Understand what loot tables and tags are in Minecraft.
  - Use KubeJS to change drops and define tags.
  - Learn more JavaScript concepts (loops, objects, functions).
@@ -338,7 +338,7 @@ addRareDrop('minecraft:creeper', 'minecraft:music_disc_13')
 ## Mastering Recipes
 <sup>(Minecraft 1.20.1 with KubeJS)</sup>  
 
-By the end of this, you should:
+By the end of this section, you should:
  - Understand the difference between shaped and shapeless recipes.
  - Use tags inside recipes.
  - Add conditional recipes based on mods or other factors.
@@ -476,3 +476,152 @@ ServerEvents.recipes(event => {
  3. Use tags to make a recipe that works with any mod’s ingots.
  4. Write a function to generate multiple colored magic wands with different ingots.
  5. Create a recipe that only exists if a specific mod is installed.
+## Player Events
+<sup>(Minecraft 1.20.1 with KubeJS)</sup>
+
+By the end of this section, you should:
+ - Understand key player events (login, death, respawn, inventory changes).
+ - Use stages to track player progress or states.
+ - Combine player events with recipes, loot, and tags for advanced gameplay.
+ - Expand JavaScript knowledge with conditional logic and event handling.
+
+ **1. Player Login Event**  
+Let’s make a file inside:
+```js
+kubejs/server_scripts/player_events.js
+```
+Write this code:
+```js
+PlayerEvents.loggedIn(event => {
+  // Welcome message
+  event.player.tell('Welcome to the server!')
+
+  // Starter kit on first join
+  if (!event.player.stages.has('new_join')) {
+    event.player.stages.add('new_join')
+    event.player.give('minecraft:stone_pickaxe')
+    event.player.tell('You received a starter pickaxe!')
+  }
+})
+```
+Breakdown:
+ - `PlayerEvents.loggedIn(event => { ... })` → Triggered whenever a player joins.
+ - `event.player.tell('...')` → Sends a private chat message.
+ - `event.player.stages.has('new_join')` → Checks if the player has already joined before.
+ - `event.player.stages.add('new_join')` → Adds a stage to mark the player as “joined.”
+ - `event.player.give('minecraft:stone_pickaxe')` → Gives a starter item.
+
+> [!Tip]  
+> Stages are perfect for tracking progression, unlocking items, or limiting rewards to one-time events.
+
+**2. Player Death Event**  
+Lets add this to `player_events.js`:
+```js
+PlayerEvents.death(event => {
+  const player = event.player
+  player.tell('You died! Be careful next time.')
+
+  // Example: Drop extra item on death
+  player.world.spawnItem(player.position, 'minecraft:rotten_flesh', 1)
+})
+```
+It should look like this:
+```js
+PlayerEvents.loggedIn(event => {
+  // Welcome message
+  event.player.tell('Welcome to the server!')
+
+  // Starter kit on first join
+  if (!event.player.stages.has('new_join')) {
+    event.player.stages.add('new_join')
+    event.player.give('minecraft:stone_pickaxe')
+    event.player.tell('You received a starter pickaxe!')
+  }
+})
+
+PlayerEvents.death(event => {
+  const player = event.player
+  player.tell('You died! Be careful next time.')
+
+  // Example: Drop extra item on death
+  player.world.spawnItem(player.position, 'minecraft:rotten_flesh', 1)
+})
+```
+Breakdown:
+ - When seperated you can have multiple events in one script.
+ - `PlayerEvents.death(event => { ... })` → Triggered when a player dies.
+ - `player.world.spawnItem(position, itemID, count)` → Spawns items at the player’s location.
+ - You can use this to add custom death penalties or rewards.
+
+**3. Player Respawn Event**  
+Lets add this to `player_events.js`:
+```js
+PlayerEvents.respawn(event => {
+  const player = event.player
+  player.tell('Welcome back! Watch your health.')
+})
+```
+Breakdown:
+ - Triggered immediately after a player respawns.
+ - Useful for sending reminders, restoring items, or applying effects.
+
+**4. Inventory Change Event**  
+Lets add this to `player_events.js`:
+```js
+PlayerEvents.inventoryChanged(event => {
+  const player = event.player
+
+  // Check if player picked up a diamond
+  if (player.inventory.contains('minecraft:diamond')) {
+    player.tell('You found a diamond!')
+  }
+})
+```
+Breakdown:
+ - `PlayerEvents.inventoryChanged(event => { ... })` → Runs whenever the inventory updates.
+ - Can be used for tracking collectibles, triggering quests, or achievements.
+
+ **5. Combining Player Events with Recipes & Loot**
+  - Example: Give a special item after crafting a custom recipe  
+
+ Lets add this to `player_events.js`:
+```js
+PlayerEvents.inventoryChanged(event => {
+  const player = event.player
+
+  if (player.inventory.contains('kubejs:magic_stick')) {
+    player.tell('You crafted the Magic Stick!')
+  }
+})
+```
+ - You can combine this with shaped/shapeless recipes to trigger messages, unlock new stages, or start quests.
+
+ **6. Conditional Logic & Loops for Player Events**  
+ - Loops and conditions help handle multiple events efficiently.
+
+Lets change the script from **1** to this:
+```js
+const starterItems = ['minecraft:stone_pickaxe', 'minecraft:bread', 'minecraft:torch']
+
+PlayerEvents.loggedIn(event => {
+  const player = event.player
+  if (!player.stages.has('new_join')) {
+    player.stages.add('new_join')
+    for (let item of starterItems) {
+      player.give(item)
+    }
+    player.tell('Your starter kit has been delivered!')
+  }
+})
+```
+Breakdown:
+ - `for (let item of starterItems)` → Gives all items in the array.
+ - Makes it easy to scale up starter kits or rewards.
+
+**Practice Ideas**  
+ 1. Death penalty: Drop one extra item from the player’s inventory on death.
+ 2. Welcome quest: Give a temporary quest item to players on first join.
+ 3. Respawn reminder: Check if a player lost a special item and restore it on respawn.
+ 4. Inventory tracker: Announce in chat when players collect rare items like diamonds or emeralds.
+ 5. Stage-based rewards: Unlock advanced tools only after the player crafts certain items.
+ 
