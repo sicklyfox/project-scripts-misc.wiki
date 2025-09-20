@@ -183,7 +183,7 @@ if (hasMod) {
 Try making these scripts on your own:
 
  1. Add a recipe that turns sand into glass without smelting.
- 2. In player_events.js, send a message when a player dies using `PlayerEvents.death`.
+ 2. In `player_events.js`, send a message when a player dies using `PlayerEvents.death`.
  3. In `startup_scripts/`, create your own funny custom tool item.
  4. In `client_scripts/`, hide an item you don’t like seeing in JEI.
 > [!Tip] 
