@@ -1,4 +1,6 @@
-When it comes to modifying recipes, sometimes it may take a lot of time and effort to do it manually, especially if any mods you may have installed add extra items that match your conditions for whatever recipes you may be working on. For most items, this wouldn't be a problem, but if you use a worldgen mod like Regions Unexplored or Biome's O' Plenty, you suddenly have a lot of different wood types. The script I'll be using in this example does have in-line comments, but I'll be doing a more in depth explanation here.
+When it comes to modifying recipes, sometimes it may take a lot of time and effort to do it manually, especially if any mods you may have installed add extra items that match your conditions for whatever recipes you may be working on. For most items, this wouldn't be a problem, but if you use a worldgen mod like Regions Unexplored or Biome's O' Plenty, you suddenly have a lot of different wood types. The script I'll be using in this example does have in-line comments, but I'll be doing a more in depth explanation here.  
+> [!IMPORTANT]
+> I may add blacklisting for mod IDs and specific items to this script, as there are some mods that have different methods for their woods by default.
 
 
 # Harder Planks Script (Explained)
@@ -38,7 +40,7 @@ These are just header comments so humans can read what the file is about. They d
 
  - What the script does
 
-The long `/* ... */` block explains the script’s purpose, features, and notes. This is for me or anyone else who reads the file later. This section is completely optional, but I like to include it as a reminder of the scripts purpose.
+The long `/* ... */` block explains the script’s purpose, features, and notes. This is for me or anyone else who reads the file later. This section is completely optional, but I like to include it as a reminder of the scripts purpose, as well as for any reminders of anything it's dependent on.
 
 ## 2. Console Log at Script Load
 ```js
