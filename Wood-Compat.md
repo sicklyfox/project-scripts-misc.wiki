@@ -11,7 +11,7 @@ This script changes how planks are crafted. Instead of being able to craft 4 pla
 > [!Important]
 > This script goes in the Server scripts folder, and requires custom item tags to work.
 
-## 1. Script Info & Documentation
+## Script Info & Documentation
 
 ```js
 // sicklyfox.Dev - KubeJS Script
@@ -46,14 +46,14 @@ These are just header comments so humans can read what the file is about. They d
 
 The long `/* ... */` block explains the script’s purpose, features, and notes. This is for me or anyone else who reads the file later. This section is completely optional, but I like to include it as a reminder of the scripts purpose, as well as for any reminders of anything it's dependent on.
 
-## 2. Console Log at Script Load
+## 1. Console Log at Script Load
 ```js
 console.info("[Chopping] Loading Harder Planks recipes")
 ```
 This writes a message into the server console when the script loads.
 Useful for debugging, so you know when this script is running.
 
-## 3. Hooking into Recipe Events
+## 2. Hooking into Recipe Events
 ```js
 ServerEvents.recipes(event => {
 ```
@@ -65,7 +65,7 @@ ServerEvents.recipes(event => {
 
 So, everything inside this function happens at recipe load time.
 
-## 4. Helper Function: chopping
+## 3. Helper Function: chopping
 ```js
 function chopping(output, input) {
   console.info(`[Chopping] Registering recipe: ${output} from ${input}`)
@@ -87,13 +87,13 @@ Inside:
 
 The console log line tells you what recipe got registered.
 
-## 5. Tracking Processed Woods
+## 4. Tracking Processed Woods
 ``` js
 let processed = new Set()
 ```
 This makes a set (a list of unique things) to remember which wood types have already been handled. This prevents duplicate recipes if multiple variants of a wood are found. If this isn't included, there's a good chance of getting duplicated recipes for at least the vanilla items.
 
-## 6. Looping Over All Items
+## 5. Looping Over All Items
 ```js
 Ingredient.all.itemIds.forEach(itemId => {
 ```
@@ -101,7 +101,7 @@ Ingredient.all.itemIds.forEach(itemId => {
 
  - The script checks each item to see if it’s a log, wood, stem, or hyphae.
 
-## 7. Filtering Logs & Variants
+## 6. Filtering Logs & Variants
 ```js
 if (itemId.match(/(^|:)stripped_?.*(_log$|_logs$|_stem$|_stems$|_wood$|_hyphae$)/)) {
 ```
@@ -115,7 +115,7 @@ It looks for items that:
 
 That means: logs, stems, wood blocks, hyphae, and stripped versions.
 
-## 8. Extracting the Wood Type
+## 7. Extracting the Wood Type
 ```js
 let ns = itemId.split(':')[0]
 let baseName = itemId.replace(/^.*:/, '')
@@ -134,7 +134,7 @@ let woodType = baseName
 Then it removes parts like "stripped_", "_logs", "_wood", etc.  
 Result: just the wood type name (oak, spruce, cherry, etc.).
 
-## 9. Build Related Item & Tag Names
+## 8. Build Related Item & Tag Names
 ```js
 let plankItem = `${ns}:${woodType}_planks`
 let logTag = `#kubejs:${woodType}_logs_all`
@@ -148,14 +148,14 @@ If `woodType = "oak"`,
 then `plankItem = "minecraft:oak_planks"`  
 and `logTag = "#kubejs:oak_logs_all"`  
 
-## 10. Avoiding Duplicates
+## 9. Avoiding Duplicates
 ```js
 if (processed.has(`${ns}:${woodType}`)) return
 processed.add(`${ns}:${woodType}`)
 ```
-If this wood type was already processed, skip it. Otherwise, mark it as done._(this stems back to number 5)_
+If this wood type was already processed, skip it. Otherwise, mark it as done._(this stems back to **4**)_
 
-## 11. Safety Checks
+## 10. Safety Checks
 ```js
 if (!Item.exists(plankItem)) {
   console.warn(`[Chopping] WARNING: Found ${itemId} but no matching planks (${plankItem}) exist!`)
@@ -173,7 +173,7 @@ if (Ingredient.of(logTag).stacks.empty) {
 
 This prevents crashes or broken recipes if a mod adds weird woods.
 
-## 12. Removing Old Crafting Recipes
+## 11. Removing Old Crafting Recipes
 ```js
 console.info(`[Chopping] Removing vanilla crafting recipes for: ${plankItem}`)
 event.remove({ type: "minecraft:crafting_shaped", output: plankItem })
@@ -182,17 +182,17 @@ event.remove({ type: "minecraft:crafting_shapeless", output: plankItem })
 This removes the original recipes where logs → planks in a crafting table.
 Now the only way to get planks is shapeless crafting with an axe.
 
-## 13. Adding the New Shapeless Recipes
+## 12. Adding the New Shapeless Recipes
 ```js
 chopping(`2x ${plankItem}`, logTag)
 ```
- - Uses the helper function from **4**.
+ - Uses the helper function from **3**.
 
  - Makes a recipe:
      - Input: any log from the tag + an axe
      - Output: 2 planks
 
-## 14. Final Log
+## 13. Final Log
 ```js
 console.info("[Chopping] Loaded Harder Planks recipes")
 ```
