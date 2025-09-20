@@ -12,7 +12,7 @@ This script shows how to make grass blocks drop custom items(in this case, straw
 // Description: Modifies loot tables for grass to add custom drops when using specific tools.
 ```
 
-These are just header comments so humans can read what the file is about. They don’t affect the script. They explain:
+These are just header comments so people can read what the file is about. They don’t affect the script. They explain:
 
  - Who made it
 
