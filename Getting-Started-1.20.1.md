@@ -266,7 +266,8 @@ Let’s make a file inside:
 kubejs/server_scripts/tags.js
 ```
 Write this code:
-```jsconsole.info('Loaded Item Tags')
+```js
+console.info('Loaded Item Tags')
 
 ServerEvents.tags('item', event => {
   // Create a "ropes" tag
